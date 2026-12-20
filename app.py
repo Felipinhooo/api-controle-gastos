@@ -11,7 +11,6 @@ info = Info(title="Bolso em Dia API", version="1.0.0")
 app = OpenAPI(__name__, info=info)
 CORS(app)
 
-# definindo tags
 home_tag = Tag(name="Documentação", description="Seleção de documentação: Swagger, Redoc ou RapiDoc")
 categoria_tag = Tag(name="Categoria", description="Adição, visualização e remoção de categorias de gastos")
 despesa_tag = Tag(name="Despesa", description="Adição, visualização e remoção de despesas")
@@ -33,21 +32,16 @@ def add_categoria(form: CategoriaSchema):
     Retorna uma representação da categoria criada.
     """
     categoria = Categoria(nome=form.nome, limite=form.limite)
-    # abrindo conexão com a base (o "with" fecha a conexão no final)
     with Session() as session:
         try:
-            # adicionando a categoria
             session.add(categoria)
-            # efetivando o comando de adição na tabela
             session.commit()
             return apresenta_categoria(categoria), 200
 
         except IntegrityError:
-            # como o nome é único, o IntegrityError indica nome repetido
             return {"mensagem": "Já existe uma categoria com esse nome"}, 409
 
         except Exception:
-            # caso de um erro fora do previsto
             return {"mensagem": "Não foi possível salvar a categoria"}, 400
 
 
@@ -78,9 +72,7 @@ def del_categoria(query: CategoriaBuscaSchema):
             return {"mensagem": "Categoria não encontrada"}, 404
 
         nome = categoria.nome
-        # primeiro remove as despesas da categoria (chave estrangeira)...
         session.query(Despesa).filter(Despesa.categoria == query.id).delete()
-        # ...depois remove a própria categoria
         session.delete(categoria)
         session.commit()
         return {"mensagem": "Categoria removida", "nome": nome}, 200
@@ -93,20 +85,17 @@ def add_despesa(form: DespesaSchema):
 
     Retorna uma representação da despesa criada.
     """
-    # regras que a API confere antes de salvar
     if form.valor <= 0:
         return {"mensagem": "O valor precisa ser maior que zero"}, 400
     if form.data > date.today():
         return {"mensagem": "A data não pode estar no futuro"}, 400
 
     with Session() as session:
-        # fazendo a busca pela categoria
         categoria = session.query(Categoria).filter(Categoria.id == form.categoria_id).first()
 
         if not categoria:
             return {"mensagem": "Categoria não encontrada"}, 404
 
-        # criando a despesa e ligando-a à categoria
         despesa = Despesa(descricao=form.descricao, valor=form.valor, data=form.data)
         categoria.adiciona_despesa(despesa)
         session.commit()
@@ -130,14 +119,12 @@ def get_despesas(query: MesBuscaSchema):
         categorias = session.query(Categoria).all()
         for categoria in categorias:
             for despesa in categoria.despesas:
-                # se um mês foi escolhido, pula as despesas de outros meses
                 if query.mes and despesa.data.month != query.mes:
                     continue
                 if query.ano and despesa.data.year != query.ano:
                     continue
                 result.append(apresenta_despesa(despesa, categoria))
 
-    # ordena pela data, da mais recente para a mais antiga
     result.sort(key=lambda d: d["data"], reverse=True)
     return {"despesas": result}, 200
 
@@ -172,7 +159,6 @@ def get_resumo(query: MesBuscaSchema):
         return {"mensagem": "O mês precisa estar entre 1 e 12"}, 400
 
     hoje = date.today()
-    # se o mês ou o ano não vierem, usa os de hoje
     mes = query.mes or hoje.month
     ano = query.ano or hoje.year
 
@@ -182,14 +168,12 @@ def get_resumo(query: MesBuscaSchema):
     with Session() as session:
         categorias = session.query(Categoria).order_by(Categoria.nome).all()
         for categoria in categorias:
-            # soma só as despesas do mês e do ano escolhidos
             gasto = 0
             for despesa in categoria.despesas:
                 if despesa.data.month == mes and despesa.data.year == ano:
                     gasto = gasto + despesa.valor
             total = total + gasto
 
-            # compara o gasto com o limite
             if not categoria.limite:
                 percentual = None
                 situacao = "sem limite"
