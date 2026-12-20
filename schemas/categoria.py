@@ -7,7 +7,6 @@ class CategoriaSchema(BaseModel):
     """ Define como uma nova categoria a ser inserida deve ser representada
     """
     nome: str = "Mercado"
-    # opcional: se não for enviado, a categoria fica sem limite
     limite: Optional[float] = None
 
 
