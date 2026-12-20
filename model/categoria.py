@@ -12,12 +12,8 @@ class Categoria(Base):
     id = Column("pk_categoria", Integer, primary_key=True)
     nome = Column(String(60), unique=True)
     limite = Column(Float)
-    # sem parênteses: datetime.now é chamado a cada nova categoria
     data_insercao = Column(DateTime, default=datetime.now)
 
-    # Relacionamento entre a categoria e suas despesas.
-    # Ele não é uma coluna da tabela 'categoria': o SQLAlchemy
-    # monta essa lista usando a chave estrangeira da tabela 'despesa'.
     despesas = relationship("Despesa")
 
     def __init__(self, nome: str, limite: Union[float, None] = None):
