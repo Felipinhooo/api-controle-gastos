@@ -26,7 +26,7 @@ Pré-requisito: **Python 3.10 ou mais novo**.
 
 1. Clone o repositório e entre na pasta:
    ```
-   git clone https://github.com/SEU-USUARIO/api-controle-gastos.git
+   git clone https://github.com/Felipinhooo/api-controle-gastos.git
    cd api-controle-gastos
    ```
 2. Crie e ative um ambiente virtual:
