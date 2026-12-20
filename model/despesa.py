@@ -13,7 +13,6 @@ class Despesa(Base):
     data = Column(Date)
     data_insercao = Column(DateTime, default=datetime.now)
 
-    # Chave estrangeira: guarda o id da categoria a que a despesa pertence.
     categoria = Column(Integer, ForeignKey("categoria.pk_categoria"), nullable=False)
 
     def __init__(self, descricao: str, valor: float, data: date):
